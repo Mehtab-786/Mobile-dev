@@ -1,4 +1,4 @@
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { FlatList, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native'
 import { Note } from '../app/index'
 import { useEffect, useState } from 'react';
 
@@ -6,11 +6,14 @@ type NoteProps = {
   notes: Note[];
   setSelectedNoteId: (id: string | null) => void;
   setIsView1: (value: boolean) => void;
+  isDark: boolean;
 };
 
-const Notes = ({ notes, setSelectedNoteId, setIsView1 }: NoteProps) => {
+const Notes = ({ notes, setSelectedNoteId, setIsView1, isDark }: NoteProps) => {
 
   const [search, setSearch] = useState('');
+  const { width } = useWindowDimensions();
+  const isTablet = width >= 768;
 
   const filteredList = notes.filter(note => note.title.toLowerCase().includes(search.trim().toLowerCase()))
 
@@ -19,40 +22,50 @@ const Notes = ({ notes, setSelectedNoteId, setIsView1 }: NoteProps) => {
 
       <View style={styles.topRow}>
         <TextInput
-          style={styles.searchInput}
+          style={[styles.searchInput, isDark && styles.searchInputDark]}
           placeholder='Search your note..'
-          placeholderTextColor="#6B7280"
+          placeholderTextColor={isDark ? "#94A3B8" : "#6B7280"}
           value={search}
           onChangeText={setSearch}
         />
-        <Pressable style={styles.addBtn} onPress={() => {
-          setSelectedNoteId(null)
-          setIsView1(false)
-        }}>
-          <Text style={styles.addBtnText}>Add Note</Text>
+        <Pressable
+          style={[styles.addBtn, isDark && styles.addBtnDark]}
+          onPress={() => {
+            setSelectedNoteId(null)
+            setIsView1(false)
+          }}
+        >
+          <Text style={[styles.addBtnText, isDark && styles.textDark]}>Add Note</Text>
         </Pressable>
       </View>
 
 
       <FlatList
         data={filteredList}
+        key={isTablet ? 'tablet' : 'phone'}
+        numColumns={isTablet ? 2 : 1}
+        columnWrapperStyle={isTablet ? styles.columnWrapper : undefined}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContent}
         renderItem={({ item }) => (
           <Pressable
-            style={styles.card}
+            style={[
+              styles.card,
+              isDark && styles.cardDark,
+              isTablet && styles.cardTablet,
+            ]}
             onPress={() => {
               setSelectedNoteId(item.id);
               setIsView1(false);
             }}
           >
             <View style={styles.cardHeader}>
-              <Text style={styles.title} numberOfLines={1}>
+              <Text style={[styles.title, isDark && styles.textDark]} numberOfLines={1}>
                 {item.title}
               </Text>
-              <Text style={styles.date}>{item.date}</Text>
+              <Text style={[styles.date, isDark && styles.dateDark]}>{item.date}</Text>
             </View>
-            <Text style={styles.preview} numberOfLines={2}>
+            <Text style={[styles.preview, isDark && styles.previewDark]} numberOfLines={2}>
               {item.preview}
             </Text>
           </Pressable>
@@ -103,6 +116,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
+  columnWrapper: {
+    gap: 12,
+  },
+  cardTablet: {
+    flex: 1,
+  },
   card: {
     borderWidth: 1.5,
     borderColor: "#6FCF97",
@@ -130,5 +149,27 @@ const styles = StyleSheet.create({
   preview: {
     fontSize: 14,
     color: "#4B5563",
+  },
+  searchInputDark: {
+    backgroundColor: "#1E293B",
+    borderColor: "#FB923C",
+    color: "#F8FAFC",
+  },
+  addBtnDark: {
+    backgroundColor: "#1E293B",
+    borderColor: "#475569",
+  },
+  cardDark: {
+    backgroundColor: "#1E293B",
+    borderColor: "#34D399",
+  },
+  textDark: {
+    color: "#F8FAFC",
+  },
+  dateDark: {
+    color: "#94A3B8",
+  },
+  previewDark: {
+    color: "#CBD5E1",
   },
 });

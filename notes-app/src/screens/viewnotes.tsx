@@ -8,9 +8,10 @@ type EditProps = {
   setIsView1: (value: boolean) => void;
   selectedNoteId: string | null;
   setNotes: Dispatch<SetStateAction<Note[]>>;
+  isDark: boolean;
 };
 
-const ViewNotes = ({ notes, setSelectedNoteId, selectedNoteId, setNotes, setIsView1 }: EditProps) => {
+const ViewNotes = ({ notes, setSelectedNoteId, selectedNoteId, setNotes, setIsView1, isDark }: EditProps) => {
   const existingNote = selectedNoteId
     ? notes.find((note) => note.id === selectedNoteId)
     : undefined;
@@ -42,43 +43,46 @@ const ViewNotes = ({ notes, setSelectedNoteId, selectedNoteId, setNotes, setIsVi
 
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>
+      <Text style={[styles.heading, isDark && styles.textDark]}>
         {existingNote ? 'Edit Note' : 'Add Note'}
       </Text>
 
       <TextInput
-        style={styles.input}
+        style={[styles.input, isDark && styles.inputDark]}
         placeholder="Add New Title"
-        placeholderTextColor="#6B7280"
+        placeholderTextColor={isDark ? '#94A3B8' : '#6B7280'}
         value={title}
         onChangeText={setTitle}
         maxLength={255}
       />
 
       <TextInput
-        style={[styles.input, styles.previewInput]}
+        style={[styles.input, styles.previewInput, isDark && styles.inputDark]}
         placeholder="Add New Preview"
-        placeholderTextColor="#6B7280"
+        placeholderTextColor={isDark ? '#94A3B8' : '#6B7280'}
         value={preview}
         onChangeText={setPreview}
         multiline
         textAlignVertical="top"
       />
 
-      <Pressable style={styles.button} onPress={handleSubmit}>
-        <Text style={styles.buttonText}>
+      <Pressable
+        style={[styles.button, isDark && styles.buttonDark]}
+        onPress={handleSubmit}
+      >
+        <Text style={[styles.buttonText, isDark && styles.buttonTextDark]}>
           {existingNote ? 'Edit Note' : 'Submit'}
         </Text>
       </Pressable>
 
       <Pressable
-        style={styles.backButton}
+        style={[styles.backButton, isDark && styles.backButtonDark]}
         onPress={() => {
           setSelectedNoteId(null);
           setIsView1(true);
         }}
       >
-        <Text style={styles.backButtonText}>Back</Text>
+        <Text style={[styles.backButtonText, isDark && styles.textDark]}>Back</Text>
       </Pressable>
     </View>
   )
@@ -140,5 +144,23 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     color: '#111827',
+  },
+  textDark: {
+    color: '#F8FAFC',
+  },
+  inputDark: {
+    backgroundColor: '#1E293B',
+    borderColor: '#34D399',
+    color: '#F8FAFC',
+  },
+  buttonDark: {
+    backgroundColor: '#34D399',
+  },
+  buttonTextDark: {
+    color: '#0F172A',
+  },
+  backButtonDark: {
+    backgroundColor: '#1E293B',
+    borderColor: '#475569',
   },
 })

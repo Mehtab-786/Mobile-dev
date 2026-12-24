@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { View, StyleSheet } from "react-native";
+import { View, StyleSheet, useColorScheme, Switch } from "react-native";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import Notes from "../screens/notes";
+import { useWindowDimensions } from "react-native";
 import ViewNotes from "../screens/viewnotes";
 
 export type Note = {
@@ -47,25 +48,37 @@ export default function Index() {
   ]);
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
 
+  const systemScheme = useColorScheme();
+
+  const [isDark, setIsDark] = useState(systemScheme === "dark")
 
   return (
-    <View style={styles.container}>
-      <Ionicons
-        name="sunny-outline"
-        size={24}
-        color="#000000"
-        style={styles.themeIcon}
-      />
-      {isView1 ? <Notes notes={notes}
-        setSelectedNoteId={setSelectedNoteId}
-        setIsView1={setIsView1}
-      /> : <ViewNotes
-        notes={notes}
-        setSelectedNoteId={setSelectedNoteId}
-        selectedNoteId={selectedNoteId}
-        setNotes={setNotes}
-        setIsView1={setIsView1}
-      />}
+    <View style={[styles.container, isDark && styles.containerDark]}>
+      <View style={styles.themeToggle}>
+        <Ionicons
+          name={isDark ? "moon-outline" : "sunny-outline"}
+          size={20}
+          color={isDark ? "#F8FAFC" : "#111827"}
+        />
+        <Switch value={isDark} onValueChange={setIsDark} />
+      </View>
+      {isView1 ? (
+        <Notes
+          notes={notes}
+          setSelectedNoteId={setSelectedNoteId}
+          setIsView1={setIsView1}
+          isDark={isDark}
+        />
+      ) : (
+        <ViewNotes
+          notes={notes}
+          setSelectedNoteId={setSelectedNoteId}
+          selectedNoteId={selectedNoteId}
+          setNotes={setNotes}
+          setIsView1={setIsView1}
+          isDark={isDark}
+        />
+      )}
     </View>
   );
 }
@@ -75,12 +88,19 @@ const styles = StyleSheet.create({
     flex: 1,
     position: "relative",
     paddingTop: 56,
+    backgroundColor: "#FFFFFF",
   },
-  themeIcon: {
+  containerDark: {
+    backgroundColor: "#0F172A",
+  },
+  themeToggle: {
     position: "absolute",
-    top: 25,
-    right: 25,
+    top: 16,
+    right: 16,
     zIndex: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
   },
 });
 
